@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Geometri Hafiz - Sesi 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            color: #1e293b;
+        }
+        .heart-pop {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-2xl glass-card p-6 md:p-10 transition-all duration-500">
+        
+        <!-- HALAMAN LOGIN -->
+        <div id="login-page">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 bg-blue-100 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-extrabold text-gray-800">Geometri Master</h1>
+                <p class="text-gray-500 mt-2 italic">Sesi 10: Mengukur & Menggambar Sudut</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="user-name" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors" placeholder="Masukkan namamu Hafiz...">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectGender('Laki-laki')" id="btn-male" class="gender-btn flex items-center justify-center gap-2 p-4 border-2 border-gray-200 rounded-xl hover:bg-blue-50 transition-all">
+                            <span>👦</span> Laki-laki
+                        </button>
+                        <button onclick="selectGender('Perempuan')" id="btn-female" class="gender-btn flex items-center justify-center gap-2 p-4 border-2 border-gray-200 rounded-xl hover:bg-pink-50 transition-all">
+                            <span>👧</span> Perempuan
+                        </button>
+                    </div>
+                </div>
+                <button onclick="startGame()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 shadow-lg transform hover:-translate-y-1 transition-all">
+                    Mulai Belajar Busur! 📐
+                </button>
+            </div>
+        </div>
+
+        <!-- HALAMAN GAME -->
+        <div id="game-page" class="hidden">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <span id="greeting" class="text-sm font-bold text-blue-600 block"></span>
+                    <span id="progress-text" class="text-xs text-gray-400">Soal 1 dari 15</span>
+                </div>
+                <div class="text-right">
+                    <div id="chances-container" class="flex gap-1 justify-end mb-1"></div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Kesempatan</span>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-6 rounded-2xl mb-6 border-l-8 border-blue-500 min-h-[120px] flex items-center">
+                <h2 id="question-text" class="text-lg font-bold text-gray-800 leading-relaxed"></h2>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Pilihan jawaban akan muncul di sini -->
+            </div>
+
+            <div class="space-y-4">
+                <div id="feedback" class="hidden p-4 rounded-xl text-sm font-bold text-center"></div>
+
+                <div class="flex gap-3">
+                    <button onclick="toggleDiscussion()" id="discuss-btn" class="hidden flex-1 bg-amber-100 text-amber-700 font-bold py-4 rounded-xl hover:bg-amber-200 transition-all">
+                        💡 Penjelasan
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition-all shadow-md">
+                        Berikutnya ➡️
+                    </button>
+                </div>
+
+                <div id="discussion-box" class="hidden mt-4 p-5 bg-white border-2 border-dashed border-amber-300 rounded-xl text-sm text-gray-700 leading-relaxed">
+                    <h4 class="font-bold text-amber-700 mb-1 uppercase text-xs tracking-wider">Tahukah Kamu?</h4>
+                    <p id="discussion-text" class="italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN HASIL -->
+        <div id="result-page" class="hidden text-center">
+            <div id="result-icon" class="text-7xl mb-4">🌟</div>
+            <h2 id="result-title" class="text-3xl font-extrabold text-gray-800 mb-2">Luar Biasa!</h2>
+            <p id="result-desc" class="text-gray-600 mb-8 px-4"></p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-6 bg-blue-50 rounded-3xl border-2 border-blue-100">
+                    <div class="text-3xl font-black text-blue-600" id="score-val">0</div>
+                    <div class="text-[10px] text-blue-700 font-bold uppercase tracking-wider mt-1">Skor Akhir</div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-3xl border-2 border-slate-100">
+                    <div class="text-xl font-black text-slate-600" id="rank-val">Master</div>
+                    <div class="text-[10px] text-slate-700 font-bold uppercase tracking-wider mt-1">Gelar</div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-slate-800 text-white font-bold py-4 rounded-xl hover:bg-slate-900 transition-all shadow-lg">
+                Ulangi Sesi 10 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Bagian busur derajat yang harus diletakkan tepat di atas titik pertemuan dua garis (vertex) disebut...",
+                options: ["Garis Dasar", "Skala Luar", "Titik Pusat", "Skala Dalam"],
+                correct: 2,
+                d: "Titik Pusat (Center Point) adalah jangkar utama saat mengukur. Pastikan vertex sudut tepat di bawah titik pusat ini agar akurat!"
+            },
+            {
+                q: "Hafiz mengukur sudut yang terbuka ke arah KANAN. Skala angka manakah yang harus ia gunakan?",
+                options: ["Skala Luar", "Skala Dalam", "Skala Tengah", "Skala Bebas"],
+                correct: 1,
+                d: "Pada busur standar, angka 0 di sisi kanan dimulai dari skala bagian dalam. Jadi, gunakan skala dalam jika kaki sudut menunjuk ke kanan."
+            },
+            {
+                q: "Sebuah busur derajat standar berbentuk setengah lingkaran memiliki total besar sudut berapa derajat?",
+                options: ["90°", "180°", "360°", "270°"],
+                correct: 1,
+                d: "Setengah lingkaran penuh pada busur derajat bernilai 180 derajat. Lingkaran penuh barulah bernilai 360 derajat."
+            },
+            {
+                q: "Hafiz mengamati busur. Jika kaki sudut berada tepat di antara angka 70 dan 80, berapakah besar sudut tersebut?",
+                options: ["70°", "80°", "75°", "150°"],
+                correct: 2,
+                d: "Nilai tengah di antara 70 dan 80 adalah 75. Hafiz harus teliti melihat garis-garis kecil di antara angka tersebut."
+            },
+            {
+                q: "Hafiz menggambar sudut 60°. Setelah membuat garis dasar dan meletakkan busur, langkah selanjutnya adalah...",
+                options: ["Menarik garis acak", "Membuat titik pada angka 60", "Memutar busur", "Menghapus garis dasar"],
+                correct: 1,
+                d: "Membuat titik pada angka 60 berfungsi sebagai panduan. Setelah titik dibuat, busur dilepas lalu ditarik garis dari vertex ke titik tersebut."
+            },
+            {
+                q: "Jam dinding menunjukkan pukul 04.00 tepat. Berapakah besar sudut terkecil yang dibentuk?",
+                options: ["90°", "120°", "150°", "60°"],
+                correct: 1,
+                d: "Setiap lompatan 1 jam bernilai 30°. Karena pukul 04.00 ada 4 lompatan, maka 4 x 30° = 120°."
+            },
+            {
+                q: "Hafiz mengukur sudut tumpul. Garis menunjukkan angka 50 dan 130. Manakah jawaban yang benar?",
+                options: ["50°", "130°", "180°", "80°"],
+                correct: 1,
+                d: "Sudut tumpul adalah sudut yang lebih besar dari 90°. Karena 130 > 90, maka itu adalah jawaban yang benar untuk sudut tumpul."
+            },
+            {
+                q: "Mengapa kita harus menekan busur derajat dengan kuat saat menandai titik sudut?",
+                options: ["Agar busur tidak pecah", "Agar tangan tidak pegal", "Mencegah pergeseran agar tetap akurat", "Agar kertas tidak sobek"],
+                correct: 2,
+                d: "Jika busur bergeser sedikit saja, titik pusat akan lepas dari vertex dan hasil pengukuran akan salah (tidak akurat)."
+            },
+            {
+                q: "Hafiz mengukur sudut lancip tapi terbaca 160°. Kesalahan apa yang kemungkinan besar dilakukan?",
+                options: ["Busur terbalik", "Salah membaca skala (pakai skala tumpul)", "Garisnya kurang panjang", "Mata Hafiz lelah"],
+                correct: 1,
+                d: "Hafiz kemungkinan menggunakan skala luar padahal seharusnya skala dalam. Hasil benar seharusnya 180° - 160° = 20°."
+            },
+            {
+                q: "Dua buah sudut siku-siku (90°) diletakkan berdampingan secara berhimpit. Sudut baru apa yang terbentuk?",
+                options: ["Sudut Siku-siku", "Sudut Tumpul", "Sudut Lurus (180°)", "Lingkaran Penuh"],
+                correct: 2,
+                d: "Penjumlahan 90° + 90° menghasilkan 180°. Sudut 180° membentuk garis lurus sempurna, disebut sudut lurus."
+            },
+            {
+                q: "Sudut diukur dari KIRI memakai skala luar terbaca 75°. Jika diukur dari KANAN memakai skala dalam, terbaca...",
+                options: ["75°", "105°", "180°", "15°"],
+                correct: 1,
+                d: "Karena total sudut pada satu titik busur adalah 180°, maka perbandingannya adalah 180° - 75° = 105°."
+            },
+            {
+                q: "Apa dampaknya jika garis dasar busur miring 1 mm saja saat diletakkan?",
+                options: ["Tidak ada dampak", "Sudut jadi lebih indah", "Menyebabkan kesalahan penyelarasan (akurasi buruk)", "Kertas akan kotor"],
+                correct: 2,
+                d: "Jika garis dasar miring, seluruh skala angka pada busur ikut miring. Kesalahan kecil di pangkal akan menjadi kesalahan besar di ujung garis."
+            },
+            {
+                q: "Manakah yang merupakan simbol satuan sudut?",
+                options: ["Cm", "Kg", "°", "%"],
+                correct: 2,
+                d: "Simbol derajat (°) digunakan untuk menyatakan besarnya bukaan sudut. Contoh: 90°."
+            },
+            {
+                q: "Hafiz mengukur pojok buku tulisnya. Berapakah kemungkinan besar sudut yang ia dapatkan?",
+                options: ["45°", "90°", "180°", "30°"],
+                correct: 1,
+                d: "Pojok buku, bingkai foto, dan sudut meja biasanya membentuk sudut siku-siku yang besarnya tepat 90°."
+            },
+            {
+                q: "Berapa lompatan derajat untuk setiap perpindahan 1 jam pada jam dinding?",
+                options: ["10°", "20°", "30°", "40°"],
+                correct: 2,
+                d: "Satu lingkaran penuh jam adalah 360°. Karena ada 12 jam, maka 360° : 12 = 30° per jam."
+            }
+        ];
+
+        let state = {
+            currentIdx: 0,
+            chances: 2,
+            score: 0,
+            userName: "",
+            gender: "",
+            isFirstTry: true
+        };
+
+        function selectGender(g) {
+            state.gender = g;
+            document.querySelectorAll('.gender-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-blue-500', 'border-blue-500'));
+            const id = g === 'Laki-laki' ? 'btn-male' : 'btn-female';
+            document.getElementById(id).classList.add('ring-4', 'ring-blue-500', 'border-blue-500');
+        }
+
+        function startGame() {
+            state.userName = document.getElementById('user-name').value;
+            if(!state.userName || !state.gender) {
+                alert("Lengkapi namamu Hafiz dan pilih gender dulu ya!");
+                return;
+            }
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.chances = 2;
+            state.isFirstTry = true;
+            updateUI();
+            
+            const q = questions[state.currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optionsBox = document.getElementById('options-container');
+            optionsBox.innerHTML = "";
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 text-left border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-all font-semibold";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('discuss-btn').classList.add('hidden');
+            document.getElementById('discussion-box').classList.add('hidden');
+            document.getElementById('discussion-text').innerText = q.d;
+        }
+
+        function updateUI() {
+            const container = document.getElementById('chances-container');
+            container.innerHTML = "";
+            for(let i=0; i<2; i++) {
+                const dot = document.createElement('span');
+                dot.innerText = i < state.chances ? "🔵" : "⚪";
+                dot.className = i < state.chances ? "heart-pop" : "";
+                container.appendChild(dot);
+            }
+            document.getElementById('progress-text').innerText = `Soal ${state.currentIdx + 1} dari ${questions.length}`;
+            const prefix = state.gender === 'Laki-laki' ? 'Ananda' : 'Nanda';
+            document.getElementById('greeting').innerText = `Fokus Hafiz, ${prefix} ${state.userName}! 📐`;
+        }
+
+        function checkAnswer(selectedIdx, btnElement) {
+            const q = questions[state.currentIdx];
+            
+            if(selectedIdx === q.correct) {
+                if(state.isFirstTry) state.score++;
+                finishWith("BENAR! Hafiz hebat menggunakan busur! ✨", "bg-blue-100 text-blue-700");
+                btnElement.classList.add('bg-blue-500', 'text-white', 'border-blue-500');
+                disableOptions();
+            } else {
+                state.chances--;
+                state.isFirstTry = false;
+                updateUI();
+                
+                btnElement.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200', 'opacity-50');
+                btnElement.disabled = true;
+
+                if(state.chances > 0) {
+                    showFeedback("Belum tepat. Ingat posisi Titik Pusat busur ya! 🤔", "bg-amber-100 text-amber-700");
+                } else {
+                    finishWith(`Kesempatan habis. Jawabannya adalah: ${q.options[q.correct]}`, "bg-rose-100 text-rose-700");
+                    disableOptions();
+                    highlightCorrect();
+                }
+            }
+        }
+
+        function showFeedback(msg, cls) {
+            const f = document.getElementById('feedback');
+            f.innerText = msg;
+            f.className = `p-4 rounded-xl text-sm font-bold text-center ${cls}`;
+            f.classList.remove('hidden');
+        }
+
+        function finishWith(msg, cls) {
+            showFeedback(msg, cls);
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('discuss-btn').classList.remove('hidden');
+        }
+
+        function disableOptions() {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function highlightCorrect() {
+            const q = questions[state.currentIdx];
+            document.querySelectorAll('.option-btn')[q.correct].classList.add('ring-4', 'ring-blue-500', 'bg-blue-50', 'text-blue-700', 'border-blue-500');
+        }
+
+        function toggleDiscussion() {
+            document.getElementById('discussion-box').classList.toggle('hidden');
+        }
+
+        function nextQuestion() {
+            state.currentIdx++;
+            if(state.currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('game-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+            
+            document.getElementById('score-val').innerText = `${state.score}/${questions.length}`;
+            const desc = document.getElementById('result-desc');
+            const rank = document.getElementById('rank-val');
+            
+            const ratio = state.score / questions.length;
+            if(ratio >= 0.8) {
+                rank.innerText = "Master Busur Derajat";
+                desc.innerText = `Luar biasa, ${state.userName}! Kamu sungguh teliti dalam mengukur dan menggambar sudut. Hafiz sudah siap jadi ahli Geometri!`;
+            } else if(ratio >= 0.5) {
+                rank.innerText = "Pakar Sudut";
+                desc.innerText = `Kerja bagus, ${state.userName}! Kamu sudah memahami cara pakai busur. Teruslah berlatih agar makin akurat ya!`;
+            } else {
+                rank.innerText = "Pelajar Giat";
+                desc.innerText = `Semangat terus, ${state.userName}! Jangan menyerah. Coba perhatikan lagi perbedaan skala dalam dan luar busur derajat.`;
+            }
+        }
+    </script>
+</body>
+</html>
